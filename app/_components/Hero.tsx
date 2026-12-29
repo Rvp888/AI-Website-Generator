@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import React, { useState } from "react";
+import { SignInButton } from "@clerk/nextjs";
 
 const suggestions = [
   {
@@ -61,9 +62,11 @@ export default function Hero() {
           <Button variant={"ghost"}>
             <ImagePlus />
           </Button>
-          <Button>
-            <ArrowUp />
-          </Button>
+          <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
+            <Button disabled={!userInput}>
+              <ArrowUp />
+            </Button>
+          </SignInButton>
         </div>
       </div>
 
