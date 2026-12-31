@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { SignInButton } from "@clerk/nextjs";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 const menuOptions = [
@@ -34,10 +35,12 @@ function Header() {
 
       {/* Get Started Button */}
       <div>
-        <SignInButton mode="modal" forceRedirectUrl={'/workspace'}>
-          <Button>
-            Get Started <ArrowRight />
-          </Button>
+        <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
+          <Link href={"/workspace"}>
+            <Button>
+              Get Started <ArrowRight />
+            </Button>
+          </Link>
         </SignInButton>
       </div>
     </div>
