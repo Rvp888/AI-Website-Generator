@@ -7,10 +7,16 @@ import {
   ImagePlus,
   Key,
   LayoutDashboard,
+  Loader2Icon,
   User,
 } from "lucide-react";
 import React, { useState } from "react";
-import { SignInButton } from "@clerk/nextjs";
+import { SignInButton, useUser } from "@clerk/nextjs";
+import Link from "next/link";
+import axios from "axios";
+import { v4 as uuidv4 } from "uuid";
+import { toast } from "@/components/ui/toast";
+import { useRouter } from "next/navigation";
 
 const suggestions = [
   {
@@ -41,6 +47,47 @@ const suggestions = [
 
 export default function Hero() {
   const [userInput, setUserInput] = useState<string>("");
+  const [loading, setLoading] = useState(false);
+  const { user } = useUser();
+  const router = useRouter();
+
+  const CreatenewProject = async () => {
+    setLoading(true);
+    const projectId = uuidv4();
+    const frameId = generateRandomFrameNumber();
+    const messages = [
+      {
+        role: "user",
+        content: userInput,
+      },
+    ];
+
+    try {
+      const result = await axios.post("/api/projects", {
+        projectId: projectId,
+        frameId: frameId,
+        messages: messages,
+      });
+      console.log(result.data);
+      toast.add({
+        title: "Project created!",
+        // description,
+        type: "success",
+      });
+      // Navigate to Playground
+      router.push(`/playground/${projectId}?frameId=${frameId}`);
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+
+      toast.add({
+        title: "Internal server error!",
+        // description,
+        type: "error",
+      });
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="h-[80vh] flex flex-col items-center justify-center">
@@ -62,11 +109,17 @@ export default function Hero() {
           <Button variant={"ghost"}>
             <ImagePlus />
           </Button>
-          <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
-            <Button disabled={!userInput}>
-              <ArrowUp />
+          {!user ? (
+            <SignInButton mode="modal" forceRedirectUrl={"/workspace"}>
+              <Button disabled={!userInput}>
+                <ArrowUp />
+              </Button>
+            </SignInButton>
+          ) : (
+            <Button onClick={CreatenewProject} disabled={!userInput || loading}>
+              {loading ? <Loader2Icon className="animate-spin" /> : <ArrowUp />}
             </Button>
-          </SignInButton>
+          )}
         </div>
       </div>
 
@@ -86,3 +139,8 @@ export default function Hero() {
     </div>
   );
 }
+
+const generateRandomFrameNumber = () => {
+  const num = Math.floor(Math.random() * 10000);
+  return num;
+};
